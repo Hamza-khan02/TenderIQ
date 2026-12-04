@@ -1,0 +1,30 @@
+# secrets - never commit
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.local
+
+# python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# runtime data (SQLite, uploads, results, caches, logs)
+backend/var/
+
+# node / next
+node_modules/
+frontend/dist/
+
+
+*.tsbuildinfo
+
+# LiteLLM gateway config with real settings (the example is committed)
+gateway/config.yaml
+
+# misc
+.DS_Store
+Thumbs.db

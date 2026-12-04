@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dgmarket-ai-backend"
+version = "0.1.0"
+description = "DGMarket AI backend: chat + extraction API around the tender_extractor engine and the Claude API"
+requires-python = ">=3.11"
+dependencies = [
+    # API
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+    "sqlmodel>=0.0.22",
+    "python-dotenv>=1.0",
+    # AI: Anthropic SDK (default provider) and LiteLLM (Gemini, OpenRouter, Anthropic, Ollama, LiteLLM Gateway)
+    "anthropic>=0.70",
+    "litellm>=1.80",
+    # local OCR for scanned PDFs / images (PP-OCRv5 models, downloaded once on first use)
+    "rapidocr>=3.4",
+    "onnxruntime>=1.20",
+    # tender_extractor engine dependencies (engine source is imported read-only, not installed)
+    "jsonschema>=4.21",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.0",
+    "httpx>=0.27",
+    "pdfplumber>=0.11",
+    "pyspellchecker>=0.8",
+    "xlrd>=2.0",
+    "openpyxl>=3.1",
+    "pyyaml>=6.0",
+    "langdetect>=1.0.9",
+    "click>=8.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    # third-party noise from LiteLLM's pydantic types / event-loop helpers
+    "ignore::UserWarning:pydantic.*",
+    "ignore::DeprecationWarning:litellm.*",
+]
+markers = [
+    "gold: needs the client sample package in the engine's data/gold folder",
+    "live: calls the real Claude API (costs money; opt-in with DG_LIVE_TESTS=1)",
+]

@@ -1,0 +1,31 @@
+# Example LiteLLM Gateway (proxy) config for DGMarket AI.
+# Copy to gateway/config.yaml (git-ignored) and start it with either
+#   litellm --config gateway/config.yaml --port 4000          (pip install "litellm[proxy]")
+#   docker compose --profile gateway up                        (see docker-compose.yml)
+# Then point the backend at it:
+#   LLM_PROVIDER=litellm
+#   LITELLM_MODEL=litellm_proxy/dgmarket-default
+#   LITELLM_FALLBACK_MODELS=litellm_proxy/dgmarket-backup,litellm_proxy/dgmarket-local
+#   LITELLM_PROXY_API_BASE=http://localhost:4000
+#   LITELLM_PROXY_API_KEY=<the master_key below, or a virtual key>
+model_list:
+  - model_name: dgmarket-default
+    litellm_params:
+      model: gemini/gemini-2.5-flash
+      api_key: os.environ/GEMINI_API_KEY
+  - model_name: dgmarket-backup
+    litellm_params:
+      model: openrouter/google/gemini-2.5-flash
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: dgmarket-claude
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: dgmarket-local
+    litellm_params:
+      model: ollama_chat/qwen2.5:7b
+      api_base: os.environ/OLLAMA_API_BASE
+
+general_settings:
+  # change this; the backend sends it as LITELLM_PROXY_API_KEY
+  master_key: os.environ/LITELLM_MASTER_KEY

@@ -1,0 +1,55 @@
+# DGMarket AI: docker compose up --build   ->  http://localhost:8080
+#
+# The DG Market Extraction engine is mounted READ-ONLY from the host; set ENGINE_HOST_PATH in
+# the project-level .env (or your shell) if it is not next to this folder.
+# Secrets: put ANTHROPIC_API_KEY (and optionally APP_ACCESS_TOKEN) in backend/.env - never commit it.
+
+services:
+  backend:
+    build: ./backend
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      DG_ENGINE_PATH: /engine
+      DG_VAR_DIR: /data
+      CORS_ORIGINS: http://localhost:8080
+    volumes:
+      - "${ENGINE_HOST_PATH:-../DG Market Extraction}:/engine:ro"
+      - dgai-data:/data
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    environment:
+      BACKEND_URL: http://backend:8000
+      APP_ACCESS_TOKEN: ${APP_ACCESS_TOKEN:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Optional LiteLLM Gateway:  docker compose --profile gateway up --build
+  # Set in backend/.env: LLM_PROVIDER=litellm, LITELLM_MODEL=litellm_proxy/dgmarket-default,
+  # LITELLM_PROXY_API_BASE=http://gateway:4000, LITELLM_PROXY_API_KEY=<LITELLM_MASTER_KEY>
+  gateway:
+    profiles: ["gateway"]
+    image: ghcr.io/berriai/litellm:main-stable
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-}
+    volumes:
+      - ./gateway/config.yaml:/app/config.yaml:ro
+    expose:
+      - "4000"
+    restart: unless-stopped
+
+volumes:
+  dgai-data:
